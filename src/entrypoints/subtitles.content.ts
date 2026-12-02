@@ -112,7 +112,11 @@ export default defineContentScript({
     /** The page the translator was last built for. */
     let attachedHref = '';
 
+    /** Bumped by every reattach: one that is overtaken while it loads settings gives way. */
+    let generation = 0;
+
     async function reattach() {
+      const mine = ++generation;
       attachedHref = location.href;
       subs?.teardown();
       subs = null;
@@ -121,6 +125,10 @@ export default defineContentScript({
       if (!site) return;
 
       const data = await client.loadAppData();
+      // Two storage writes in a row start two reattaches; without this both
+      // built a translator and the first, never torn down, sent every
+      // subtitle batch and voice lookup a second time — double the bill.
+      if (mine !== generation) return;
       locale = resolveLocale(data.settings.uiLanguage, navigator.language);
       targetLanguage = data.settings.targetLanguage;
       subtitlePosition = data.settings.subtitlePosition;

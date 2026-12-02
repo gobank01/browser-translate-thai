@@ -39,4 +39,16 @@ describe('applyPersonalPreset', () => {
     expect(out.settings.dub.autoStart).toBe(true);
     expect(applyPersonalPreset(out, { WXT_THAI_DUB: '1' })).toBe(out);
   });
+
+  it('replaces the retired model everywhere, then changes nothing more', () => {
+    const old = { provider: 'openrouter' as const, model: 'google/gemini-2.5-flash' };
+    const data = createDefaultAppData();
+    data.providers.openrouter = { ...data.providers.openrouter, apiKey: 'k', enabled: true, model: old.model, models: [old.model] };
+    data.settings.personalPreset = 7;
+    data.settings.engines = { selection: old, fullPage: old, subtitle: old };
+    const out = applyPersonalPreset(data, { WXT_OPENROUTER_KEY: 'k' });
+    expect(out.settings.engines.subtitle?.model).toBe(PRESET_MODEL);
+    expect(out.providers.openrouter.models).toEqual([PRESET_MODEL]);
+    expect(applyPersonalPreset(out, { WXT_OPENROUTER_KEY: 'k' })).toBe(out);
+  });
 });

@@ -16,7 +16,9 @@ import { CLOUD_VOICES } from '~/core/dub/cloudVoice';
  * set by hand is never overwritten. A build without these is the stock
  * extension.
  */
-export const PRESET_MODEL = 'google/gemini-2.5-flash';
+export const PRESET_MODEL = 'google/gemini-3.1-flash-lite';
+/** What PRESET_MODEL used to be; OpenRouter stopped serving it (404, December 2026). */
+const RETIRED_MODEL = 'google/gemini-2.5-flash';
 
 export interface PresetEnv {
   WXT_THAI_DUB?: string;
@@ -38,6 +40,7 @@ const PRESET_VERSION = 7;
 export function applyPersonalPreset(data: AppData, env: PresetEnv = ENV): AppData {
   const key = env.WXT_OPENROUTER_KEY;
   if (!key && !env.WXT_THAI_DUB) return data;
+  if (key) data = withoutRetiredModel(data);
   const engines = data.settings.engines;
   const needsRoutes = !engines.selection || !engines.fullPage || !engines.subtitle;
   const needsDefaults = (data.settings.personalPreset ?? 0) < PRESET_VERSION;
@@ -94,6 +97,32 @@ export function applyPersonalPreset(data: AppData, env: PresetEnv = ENV): AppDat
           voiceURI: firstVoice?.uri ?? data.settings.dub.voiceURI,
         },
       }),
+    },
+  };
+}
+
+/** Nothing translates with a model nobody serves: swap it for its replacement everywhere. */
+function withoutRetiredModel(data: AppData): AppData {
+  const { openrouter } = data.providers;
+  const { engines } = data.settings;
+  const retired = (route: EngineRoute | null) => route?.provider === 'openrouter' && route.model === RETIRED_MODEL;
+  if (openrouter.model !== RETIRED_MODEL && !openrouter.models.includes(RETIRED_MODEL)
+    && ![engines.selection, engines.fullPage, engines.subtitle].some(retired)) return data;
+  const swap = (route: EngineRoute | null): EngineRoute | null =>
+    route && retired(route) ? { ...route, model: PRESET_MODEL } : route;
+  return {
+    ...data,
+    providers: {
+      ...data.providers,
+      openrouter: {
+        ...openrouter,
+        model: openrouter.model === RETIRED_MODEL ? PRESET_MODEL : openrouter.model,
+        models: [...new Set([PRESET_MODEL, ...openrouter.models.filter((m) => m !== RETIRED_MODEL)])],
+      },
+    },
+    settings: {
+      ...data.settings,
+      engines: { selection: swap(engines.selection), fullPage: swap(engines.fullPage), subtitle: swap(engines.subtitle) },
     },
   };
 }

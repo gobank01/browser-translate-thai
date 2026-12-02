@@ -562,7 +562,9 @@ export function createVideoSubTranslator(deps: VideoSubTranslatorDeps): VideoSub
           if (text !== undefined) parts.push(text);
           else if (!tr.isFailed(id)) return null; // still translating
         }
-        const text = parts.join(' ').trim();
+        // Sound tags like (เสียงหัวเราะ) or [ดนตรี] are for reading, not saying —
+        // and not paying a voice for.
+        const text = parts.join(' ').replace(/\([^()]*\)|\[[^\]]*\]/g, ' ').replace(/\s+/g, ' ').trim();
         if (!text || !cloudId) return text;
         const uri = voiceForLine(line, video.currentTime * 1000);
         return uri ? `${uri}${VOICE_SEP}${text}` : null;
@@ -625,7 +627,8 @@ export function createVideoSubTranslator(deps: VideoSubTranslatorDeps): VideoSub
     }
     const r = dubScheduler.readiness();
     // Mid-video, the next line about to start without its voice would be a
-    // stretch of silence: wait for it briefly instead — once per line.
+    // stretch of silence: wait briefly instead — once per line, and until the
+    // next few lines are ready, so one short stop replaces a stop at every line.
     const video = site.findVideo();
     const nextAt = Math.round((video?.currentTime ?? 0) * 1000 + r.nextInMs);
     if (!holding && video && !video.paused && !r.nextReady && r.nextInMs < 600 && heldForLine !== nextAt) {
@@ -633,7 +636,7 @@ export function createVideoSubTranslator(deps: VideoSubTranslatorDeps): VideoSub
       gapHold = true;
       hold(GAP_HOLD_MAX_MS);
     }
-    if (gapHold && holding && (r.nextReady || now > holdUntil)) {
+    if (gapHold && holding && (r.ready || now > holdUntil)) {
       gapHold = false;
       release();
     }

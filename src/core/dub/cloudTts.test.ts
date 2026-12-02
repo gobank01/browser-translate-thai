@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { synthesize, modelFor, OMNI_MODEL, FALLBACK_MODEL, MS_MODEL } from './cloudTts';
+import { synthesize, trimTail, omniSpeak, modelFor, OMNI_MODEL, FALLBACK_MODEL, MS_MODEL } from './cloudTts';
 
 const b64 = (bytes: number[]) => btoa(String.fromCharCode(...bytes));
 
@@ -48,6 +48,34 @@ describe('synthesize with GPT Audio Mini', () => {
     const f = fakeFetch(['ได้เลยครับ แล้วเจอกันใหม่', 'แล้วเจอกันใหม่']);
     await synthesize('oa:marin', 'แล้วเจอกันใหม่', { openrouter: 'k' }, f as unknown as typeof fetch);
     expect(f).toHaveBeenCalledTimes(2);
+  });
+
+  it('asks again when a request never answers, with a time limit on each', async () => {
+    let calls = 0;
+    const f = vi.fn(async (_url: string, init?: RequestInit) => {
+      expect(init?.signal).toBeInstanceOf(AbortSignal);
+      if (calls++ === 0) throw new DOMException('timed out', 'TimeoutError');
+      return omniStream('สวัสดี');
+    });
+    const url = await synthesize('oa:marin', 'สวัสดี', { openrouter: 'k' }, f as unknown as typeof fetch);
+    expect(f).toHaveBeenCalledTimes(2);
+    expect(wavSamples(url)).toEqual([1, 2, 3, 4]);
+  });
+
+  it('never asks at temperature 0, always with a length limit, and drops a line cut short', async () => {
+    const f = vi.fn(async (_url: string, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body));
+      expect(body.temperature).toBeGreaterThan(0);
+      expect(body.max_tokens).toBeGreaterThan(0);
+      return new Response(`data: ${JSON.stringify({ choices: [{ finish_reason: 'length', delta: { audio: { data: b64([1, 64]), transcript: 'ก' } } }] })}\n`);
+    });
+    expect((await omniSpeak('ก', 'marin', 'k', f as unknown as typeof fetch)).pcm.length).toBe(0);
+  });
+
+  it('trims trailing silence', () => {
+    const pcm = new Uint8Array(100_000);
+    pcm.set([0, 64], 1000);
+    expect(trimTail(pcm).length).toBe(1002 + 9600);
   });
 
   it('needs the key', async () => {
