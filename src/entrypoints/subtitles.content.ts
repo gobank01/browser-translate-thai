@@ -328,8 +328,12 @@ export default defineContentScript({
     // YouTube's own SPA-navigation event. No other site we handle needs one,
     // and listening for it elsewhere costs nothing.
     window.addEventListener('yt-navigate-finish', () => {
-      // A copy left behind by a reloaded extension has nothing to talk to.
-      if (!chrome.runtime?.id) return;
+      // A copy left behind by a reloaded extension has nothing to talk to: load
+      // the new video's page afresh, which brings in the live copy.
+      if (!chrome.runtime?.id) {
+        if (subtitleSiteFor(location)) location.reload();
+        return;
+      }
       // YouTube fires this on the first load too; rebuilding then would stop
       // a dub that has just started on the same video.
       if (subs && location.href === attachedHref) return;

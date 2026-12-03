@@ -2,6 +2,12 @@
 
 All notable changes will be documented here. Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.3.13] — 2026-12-03
+
+### Fixed
+- **หลังกด Reload ส่วนขยาย คลิปถัดไปในแท็บ YouTube เดิมพากย์ได้เลย** เดิมแท็บที่เปิดค้างไว้จะเงียบ
+  จนกว่าจะรีเฟรชเอง ตอนนี้แท็บรีเฟรชให้เองหนึ่งครั้งเมื่อเปิดคลิปถัดไป
+
 ## [0.3.12] — 2026-12-02
 
 ### Fixed
