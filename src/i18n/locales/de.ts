@@ -249,6 +249,8 @@ export const de: Record<StringKey, string> = {
   dubMale: 'Male',
   dubSystemVoice: 'This computer (free)',
   dubAutoStart: 'Start dubbing automatically on foreign-language videos',
+  ambientLight: 'Ambient light around YouTube videos',
+  ambientLightHint: 'A soft glow in the video\'s own colours around the player. Works alongside subtitles and the dub; uses no API credit.',
   dubAutoToast: 'Thai dub on · {lang} video',
   dubStop: 'Turn off',
   dubPopupTitle: 'Automatic Thai dub',

@@ -233,6 +233,8 @@ export const th: Record<StringKey, string> = {
   dubMale: 'ชาย',
   dubSystemVoice: 'เสียงในเครื่อง (ฟรี)',
   dubAutoStart: 'เปิดพากย์อัตโนมัติเมื่อเปิดคลิปภาษาต่างประเทศ',
+  ambientLight: 'แสงรอบวิดีโอ (Ambient light) บน YouTube',
+  ambientLightHint: 'เรืองแสงสีตามภาพรอบกรอบวิดีโอ ทำงานคู่กับเสียงพากย์และซับได้ ไม่เปลืองเครดิต',
   dubAutoToast: 'พากย์ไทยอัตโนมัติ · คลิปภาษา{lang}',
   dubStop: 'ปิด',
   dubPopupTitle: 'พากย์ไทยอัตโนมัติ',

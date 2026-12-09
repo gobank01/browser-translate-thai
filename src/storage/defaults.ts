@@ -51,6 +51,7 @@ export function createDefaultAppData(): AppData {
       subtitlePosition: DEFAULT_SUBTITLE_POSITION,
       subtitleStyle: DEFAULT_SUBTITLE_STYLE,
       dub: DEFAULT_DUB_SETTINGS,
+      ambientLight: true,
       theme: 'auto',
       uiLanguage: 'auto',
     },

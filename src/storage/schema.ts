@@ -106,6 +106,8 @@ export interface GlobalSettings {
   subtitleStyle: SubtitleStyle;
   /** Thai dub: speak the translated subtitles aloud. */
   dub: DubSettings;
+  /** YouTube: a soft glow around the player in the video's own colours. */
+  ambientLight: boolean;
   theme: 'light' | 'dark' | 'auto';
   uiLanguage: 'auto' | Locale;
   /** Personal builds: which one-time preset defaults this store has taken. */

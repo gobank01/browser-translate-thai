@@ -2,6 +2,18 @@
 
 All notable changes will be documented here. Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.3.14] — 2026-12-09
+
+### Added
+- **Ambient light on YouTube.** A soft glow in the video's own colours spreads
+  around the player, like a TV with back-lighting, in the normal and theatre
+  layouts (not in fullscreen or the miniplayer). It runs alongside the Thai
+  dub and the subtitles, takes no clicks, uses no API credit, and redraws a
+  48×27 sample at most 20 times a second only while the video plays, so
+  playback is not slowed (no dropped frames in testing). YouTube's own
+  "Ambient mode" is hidden while it is on so the two do not stack. On by
+  default; switch it off in Settings › Subtitles.
+
 ## [0.3.13] — 2026-12-03
 
 ### Fixed

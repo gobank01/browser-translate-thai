@@ -271,6 +271,8 @@ function fillSettingsDefaults(data: AppData): AppData {
   const subtitleStyle = normalizeSubtitleStyle(s.subtitleStyle);
   // Added with the Thai dub (v0.2.4): older stores get the defaults.
   const dub = normalizeDubSettings(s.dub);
+  // Added with ambient light (v0.3.14): on unless switched off.
+  const ambientLight = typeof s.ambientLight === 'boolean' ? s.ambientLight : true;
   // A target language we no longer offer would be sent to the providers verbatim
   // and answered with something arbitrary, so it falls back rather than passes
   // through. Legacy generic English migrates to US English.
@@ -285,6 +287,7 @@ function fillSettingsDefaults(data: AppData): AppData {
     subtitlePosition === s.subtitlePosition &&
     subtitleStyle === s.subtitleStyle &&
     dub === s.dub &&
+    ambientLight === s.ambientLight &&
     !('engine' in s);
   if (unchanged) return data;
 
@@ -303,6 +306,7 @@ function fillSettingsDefaults(data: AppData): AppData {
       subtitlePosition,
       subtitleStyle,
       dub,
+      ambientLight,
       cardSize,
     },
   };

@@ -20,6 +20,7 @@ import {
 /** Every continuous value uses the same range as the player, not a preset-only select. */
 export function VideoPage() {
   const stored = useAppStore((s) => s.data.settings.subtitleStyle);
+  const ambientLight = useAppStore((s) => s.data.settings.ambientLight);
   const update = useAppStore((s) => s.updateSettings);
   const [style, setStyle] = useState(stored);
   const [saveError, setSaveError] = useState(false);
@@ -139,6 +140,14 @@ export function VideoPage() {
           {columns.map((which) => <ColorControl key={`color-${which}`} label={labelFor(which, t('subtitleColor'))} value={style[which].color}
             onPreview={(color) => textStyle(which, { color }, false)} onCommit={(color) => textStyle(which, { color })} />)}
         </div>
+      </section>
+      <section class="ap-settings-panel">
+        <label class="flex items-center gap-2 py-1.5 text-sm">
+          <input type="checkbox" class="h-4 w-4 accent-ap-brand" checked={ambientLight !== false}
+            onChange={(e) => void update({ ambientLight: e.currentTarget.checked })} />
+          {t('ambientLight')}
+        </label>
+        <p class="text-xs text-ap-muted">{t('ambientLightHint')}</p>
       </section>
       <DubCard />
       {saveError && <p role="alert" class="text-sm text-ap-danger">{t('promptSaveFailed')}</p>}
