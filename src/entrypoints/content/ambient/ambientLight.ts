@@ -67,8 +67,12 @@ function findPlayer(doc: Document): { video: FrameVideo; host: HTMLElement } | n
   return { video, host };
 }
 
+/** Fired by each new copy so an older one (left by a reload or update) stops. */
+const TAKEOVER_EVENT = 'bt-ambient-takeover';
+
 export function startAmbientLight(doc: Document = document): () => void {
   const win = doc.defaultView ?? window;
+  win.dispatchEvent(new Event(TAKEOVER_EVENT));
   const style = doc.createElement('style');
   style.id = STYLE_ID;
   style.textContent = CSS;
@@ -169,9 +173,10 @@ export function startAmbientLight(doc: Document = document): () => void {
   doc.addEventListener('fullscreenchange', onChange);
   layout();
 
-  return () => {
+  const stop = () => {
     if (stopped) return;
     stopped = true;
+    win.removeEventListener(TAKEOVER_EVENT, stop);
     win.clearInterval(timer);
     win.removeEventListener('resize', onChange);
     win.removeEventListener('yt-navigate-finish', onChange);
@@ -180,4 +185,7 @@ export function startAmbientLight(doc: Document = document): () => void {
     style.remove();
     doc.documentElement.removeAttribute(ON_ATTR);
   };
+  // Registered after our own takeover event, so only a later copy stops this one.
+  win.addEventListener(TAKEOVER_EVENT, stop);
+  return stop;
 }

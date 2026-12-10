@@ -59,6 +59,8 @@ export default defineConfig({
     default_locale: 'en',
     permissions: [
       'storage', 'activeTab', 'contextMenus', 'alarms',
+      // Ambient light: start it in YouTube tabs that were open before an install or update.
+      'scripting',
       // Personal builds: the watch log is written by a native host on this Mac.
       ...(personalEnv.WXT_WATCHLOG ? ['nativeMessaging'] : []),
     ],
@@ -68,6 +70,7 @@ export default defineConfig({
     host_permissions: [
       'https://edge.microsoft.com/*',
       'https://translate-pa.googleapis.com/*',
+      'https://www.youtube.com/*',
     ],
     // opencode's endpoint sends no CORS headers at all, so no request header can
     // opt in and a host grant is the only way through. Optional rather than

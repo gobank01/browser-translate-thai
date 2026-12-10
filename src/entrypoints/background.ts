@@ -67,6 +67,17 @@ async function cloudTts(text: string, voiceURI: string): Promise<CloudTtsRespons
 const MT_BATCH_CONCURRENCY = 4;
 
 export default defineBackground(() => {
+  // A YouTube tab open before an install or update has no ambient light until it
+  // reloads, so start it there now. Older copies step aside on their own.
+  chrome.runtime.onInstalled?.addListener(() => {
+    void chrome.tabs.query({ url: '*://www.youtube.com/*' }).then((tabs) => {
+      for (const tab of tabs) {
+        if (tab.id === undefined) continue;
+        void chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['content-scripts/ambient.js'] })
+          .catch(() => {});
+      }
+    }).catch(() => {});
+  });
   const client = new StorageClient();
   const activeAborts = new Map<string, AbortController>();
 

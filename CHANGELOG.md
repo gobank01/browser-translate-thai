@@ -2,6 +2,15 @@
 
 All notable changes will be documented here. Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.3.15] — 2026-12-10
+
+### Fixed
+- **Ambient light shows on every YouTube video**, Thai or foreign, dubbed or
+  not. It never depended on the language, but a YouTube tab that was already
+  open when the extension was installed, updated or reloaded got no glow until
+  it was refreshed. Those tabs now get it straight away, and an older copy left
+  in a tab steps aside so the glow is never doubled.
+
 ## [0.3.14] — 2026-12-09
 
 ### Added
