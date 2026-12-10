@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blurFor, boxWithin, startAmbientLight } from './ambientLight';
+import { blurFor, sampleLayout, startAmbientLight } from './ambientLight';
 
 describe('ambient light', () => {
   it('blurs a bigger player more, within limits', () => {
@@ -8,10 +8,14 @@ describe('ambient light', () => {
     expect(blurFor(4000)).toBe(90);
   });
 
-  it('places the glow over the video, relative to its container', () => {
-    const video = new DOMRect(116, 168.4, 815.25, 458.6);
-    const parent = new DOMRect(100, 100, 1000, 600);
-    expect(boxWithin(video, parent)).toEqual({ left: 16, top: 68, width: 815, height: 459 });
+  it('maps the video into a page-wide sample, leaving room on the right to fill', () => {
+    // Default layout: an 815×459 player at x=16 on a 1200 px wide page.
+    const out = sampleLayout({ left: 16, width: 815, height: 459 }, 1200);
+    expect(out.width).toBe(71);
+    expect(out.x).toBe(1);
+    expect(out.x + out.w).toBeLessThan(out.width);
+    // Theatre: the video spans the page.
+    expect(sampleLayout({ left: 0, width: 1200, height: 675 }, 1200)).toEqual({ width: 48, x: 0, w: 48 });
   });
 
   it('a new copy stops the older one, so the glow is never doubled', () => {

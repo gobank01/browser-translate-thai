@@ -2,6 +2,15 @@
 
 All notable changes will be documented here. Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.3.16] — 2026-12-10
+
+### Changed
+- **Ambient light fills the whole page width**, the recommendations column on
+  the right included, in the colours at the video's edges. It now sits behind
+  everything on the page, so titles and thumbnails stay on top and readable,
+  and it is a little dimmer so white text holds up over a bright scene. No
+  dropped frames in testing, normal or theatre view.
+
 ## [0.3.15] — 2026-12-10
 
 ### Fixed
